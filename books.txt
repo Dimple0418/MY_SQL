@@ -1,0 +1,505 @@
+mysql> CREATE DATABASE IF NOT EXISTS bookstore_db;
+Query OK, 1 row affected, 1 warning (0.01 sec)
+
+mysql> 
+mysql> USE bookstore_db;
+Database changed
+mysql> 
+mysql> -- 1. Authors
+mysql> CREATE TABLE Authors (
+    ->     author_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     author_name VARCHAR(100) NOT NULL,
+    ->     bio TEXT
+    -> );
+ERROR 1050 (42S01): Table 'authors' already exists
+mysql> 
+mysql> -- 2. Genres
+mysql> CREATE TABLE Genres (
+    ->     genre_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     genre_name VARCHAR(50) NOT NULL
+    -> );
+ERROR 1050 (42S01): Table 'genres' already exists
+mysql> 
+mysql> -- 3. Customers
+mysql> CREATE TABLE Customers (
+    ->     customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     name VARCHAR(100),
+    ->     email VARCHAR(100) UNIQUE,
+    ->     city VARCHAR(50),
+    ->     join_date DATE
+    -> );
+ERROR 1050 (42S01): Table 'customers' already exists
+mysql> 
+mysql> -- 4. Books
+mysql> CREATE TABLE Books (
+    ->     book_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     title VARCHAR(150),
+    ->     price DECIMAL(10,2),
+    ->     stock_quantity INT,
+    ->     author_id INT,
+    ->     genre_id INT,
+    ->     
+    ->     FOREIGN KEY (author_id) REFERENCES Authors(author_id),
+    ->     FOREIGN KEY (genre_id) REFERENCES Genres(genre_id)
+    -> );
+ERROR 1050 (42S01): Table 'books' already exists
+mysql> 
+mysql> -- 5. Orders
+mysql> CREATE TABLE Orders (
+    ->     order_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     order_date DATE,
+    ->     customer_id INT,
+    ->     
+    ->     FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+    -> );
+ERROR 1050 (42S01): Table 'orders' already exists
+mysql> 
+mysql> -- 6. Order_Details
+mysql> CREATE TABLE Order_Details (
+    ->     detail_id INT AUTO_INCREMENT PRIMARY KEY,
+    ->     order_id INT,
+    ->     book_id INT,
+    ->     quantity_ordered INT,
+    ->     price_at_time_of_order DECIMAL(10,2),
+    ->     
+    ->     FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    ->     FOREIGN KEY (book_id) REFERENCES Books(book_id)
+    -> );
+ERROR 1050 (42S01): Table 'order_details' already exists
+mysql> 
+mysql> -- Insert Authors
+mysql> INSERT INTO Authors (author_name, bio) VALUES
+    -> ('Chetan Bhagat', 'Indian author known for 5 Point Someone.'),
+    -> ('Arundhati Roy', 'Winner of the Man Booker Prize.'),
+    -> ('R.K. Narayan', 'Creator of Malgudi Days.'),
+    -> ('Amish Tripathi', 'Known for the Shiva Trilogy.');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> -- Insert Genres
+mysql> INSERT INTO Genres (genre_name) VALUES
+    -> ('Fiction'),
+    -> ('Mythology'),
+    -> ('History'),
+    -> ('Romance');
+Query OK, 4 rows affected (0.01 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> -- Insert Books
+mysql> INSERT INTO Books
+    -> (title, price, stock_quantity, author_id, genre_id)
+    -> VALUES
+    -> ('Five Point Someone', 250.00, 50, 1, 1),
+    -> ('2 States', 300.00, 40, 1, 4),
+    -> ('The God of Small Things', 450.00, 20, 2, 1),
+    -> ('Malgudi Days', 200.00, 100, 3, 1),
+    -> ('The Immortals of Meluha', 399.00, 60, 4, 2);
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> -- Insert Customers
+mysql> INSERT INTO Customers
+    -> (name, email, city, join_date)
+    -> VALUES
+    -> ('Aarav Sharma', 'aarav@gmail.com', 'Mumbai', '2023-01-10'),
+    -> ('Diya Patel', 'diya.p@yahoo.com', 'Ahmedabad', '2023-02-15'),
+    -> ('Vihaan Reddy', 'vihaan.r@outlook.com', 'Hyderabad', '2023-03-20'),
+    -> ('Ananya Gupta', 'ananya.g@gmail.com', 'Delhi', '2023-04-05');
+ERROR 1062 (23000): Duplicate entry 'aarav@gmail.com' for key 'customers.email'
+mysql> 
+mysql> -- Insert Orders
+mysql> INSERT INTO Orders
+    -> (order_date, customer_id)
+    -> VALUES
+    -> ('2023-05-01', 1),
+    -> ('2023-05-03', 2),
+    -> ('2023-05-05', 1),
+    -> ('2023-06-01', 3);
+Query OK, 4 rows affected (0.00 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> -- Insert Order_Details
+mysql> INSERT INTO Order_Details
+    -> (order_id, book_id, quantity_ordered, price_at_time_of_order)
+    -> VALUES
+    -> (1, 1, 1, 250.00),
+    -> (1, 4, 2, 200.00),
+    -> (2, 5, 1, 399.00),
+    -> (3, 2, 1, 300.00),
+    -> (4, 3, 1, 450.00);
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> -- Verify Data
+mysql> SELECT * FROM Authors;
++-----------+----------------+------------------------------------------+
+| author_id | author_name    | bio                                      |
++-----------+----------------+------------------------------------------+
+|         1 | Chetan Bhagat  | Indian author known for 5 Point Someone. |
+|         2 | Arundhati Roy  | Winner of the Man Booker Prize.          |
+|         3 | R.K. Narayan   | Creator of Malgudi Days.                 |
+|         4 | Amish Tripathi | Known for the Shiva Trilogy.             |
+|         5 | Chetan Bhagat  | Indian author known for 5 Point Someone. |
+|         6 | Arundhati Roy  | Winner of the Man Booker Prize.          |
+|         7 | R.K. Narayan   | Creator of Malgudi Days.                 |
+|         8 | Amish Tripathi | Known for the Shiva Trilogy.             |
++-----------+----------------+------------------------------------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Genres;
++----------+------------+
+| genre_id | genre_name |
++----------+------------+
+|        1 | Fiction    |
+|        2 | Mythology  |
+|        3 | History    |
+|        4 | Romance    |
+|        5 | Fiction    |
+|        6 | Mythology  |
+|        7 | History    |
+|        8 | Romance    |
++----------+------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Customers;
++-------------+--------------+----------------------+-----------+------------+
+| customer_id | name         | email                | city      | join_date  |
++-------------+--------------+----------------------+-----------+------------+
+|           1 | Aarav Sharma | aarav@gmail.com      | Mumbai    | 2023-01-10 |
+|           2 | Diya Patel   | diya.p@yahoo.com     | Ahmedabad | 2023-02-15 |
+|           3 | Vihaan Reddy | vihaan.r@outlook.com | Hyderabad | 2023-03-20 |
+|           4 | Ananya Gupta | ananya.g@gmail.com   | Delhi     | 2023-04-05 |
++-------------+--------------+----------------------+-----------+------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Books;
++---------+-------------------------+--------+----------------+-----------+----------+
+| book_id | title                   | price  | stock_quantity | author_id | genre_id |
++---------+-------------------------+--------+----------------+-----------+----------+
+|       1 | Five Point Someone      | 250.00 |             50 |         1 |        1 |
+|       2 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       3 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|       4 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|       5 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
+|       6 | Five Point Someone      | 250.00 |             50 |         1 |        1 |
+|       7 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       8 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|       9 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|      10 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
++---------+-------------------------+--------+----------------+-----------+----------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Orders;
++----------+------------+-------------+
+| order_id | order_date | customer_id |
++----------+------------+-------------+
+|        1 | 2023-05-01 |           1 |
+|        2 | 2023-05-03 |           2 |
+|        3 | 2023-05-05 |           1 |
+|        4 | 2023-06-01 |           3 |
+|        5 | 2023-05-01 |           1 |
+|        6 | 2023-05-03 |           2 |
+|        7 | 2023-05-05 |           1 |
+|        8 | 2023-06-01 |           3 |
++----------+------------+-------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Order_Details;
++-----------+----------+---------+------------------+------------------------+
+| detail_id | order_id | book_id | quantity_ordered | price_at_time_of_order |
++-----------+----------+---------+------------------+------------------------+
+|         1 |        1 |       1 |                1 |                 250.00 |
+|         2 |        1 |       4 |                2 |                 200.00 |
+|         3 |        2 |       5 |                1 |                 399.00 |
+|         4 |        3 |       2 |                1 |                 300.00 |
+|         5 |        4 |       3 |                1 |                 450.00 |
+|         6 |        1 |       1 |                1 |                 250.00 |
+|         7 |        1 |       4 |                2 |                 200.00 |
+|         8 |        2 |       5 |                1 |                 399.00 |
+|         9 |        3 |       2 |                1 |                 300.00 |
+|        10 |        4 |       3 |                1 |                 450.00 |
++-----------+----------+---------+------------------+------------------------+
+10 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- SECTION - A
+mysql> 
+mysql> -- 1. Display all books whose price is less than 400.
+mysql> SELECT *
+    -> FROM Books
+    -> WHERE price < 400;
++---------+-------------------------+--------+----------------+-----------+----------+
+| book_id | title                   | price  | stock_quantity | author_id | genre_id |
++---------+-------------------------+--------+----------------+-----------+----------+
+|       1 | Five Point Someone      | 250.00 |             50 |         1 |        1 |
+|       2 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       4 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|       5 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
+|       6 | Five Point Someone      | 250.00 |             50 |         1 |        1 |
+|       7 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       9 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|      10 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
++---------+-------------------------+--------+----------------+-----------+----------+
+8 rows in set (0.00 sec)
+
+mysql> 
+mysql> -- 2. Show customers who joined after '2023-02-01'.
+mysql> SELECT *
+    -> FROM Customers
+    -> WHERE join_date > '2023-02-01';
++-------------+--------------+----------------------+-----------+------------+
+| customer_id | name         | email                | city      | join_date  |
++-------------+--------------+----------------------+-----------+------------+
+|           2 | Diya Patel   | diya.p@yahoo.com     | Ahmedabad | 2023-02-15 |
+|           3 | Vihaan Reddy | vihaan.r@outlook.com | Hyderabad | 2023-03-20 |
+|           4 | Ananya Gupta | ananya.g@gmail.com   | Delhi     | 2023-04-05 |
++-------------+--------------+----------------------+-----------+------------+
+3 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- 3. Display books whose title starts with 'T'.
+mysql> SELECT *
+    -> FROM Books
+    -> WHERE title LIKE 'T%';
++---------+-------------------------+--------+----------------+-----------+----------+
+| book_id | title                   | price  | stock_quantity | author_id | genre_id |
++---------+-------------------------+--------+----------------+-----------+----------+
+|       3 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|       5 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
+|       8 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|      10 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
++---------+-------------------------+--------+----------------+-----------+----------+
+4 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- 4. Display authors whose name contains 'Roy'.
+mysql> SELECT *
+    -> FROM Authors
+    -> WHERE author_name LIKE '%Roy%';
++-----------+---------------+---------------------------------+
+| author_id | author_name   | bio                             |
++-----------+---------------+---------------------------------+
+|         2 | Arundhati Roy | Winner of the Man Booker Prize. |
+|         6 | Arundhati Roy | Winner of the Man Booker Prize. |
++-----------+---------------+---------------------------------+
+2 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- 5. Show books whose stock quantity is not equal to 50.
+mysql> SELECT *
+    -> FROM Books
+    -> WHERE stock_quantity != 50;
++---------+-------------------------+--------+----------------+-----------+----------+
+| book_id | title                   | price  | stock_quantity | author_id | genre_id |
++---------+-------------------------+--------+----------------+-----------+----------+
+|       2 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       3 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|       4 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|       5 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
+|       7 | 2 States                | 300.00 |             40 |         1 |        4 |
+|       8 | The God of Small Things | 450.00 |             20 |         2 |        1 |
+|       9 | Malgudi Days            | 200.00 |            100 |         3 |        1 |
+|      10 | The Immortals of Meluha | 399.00 |             60 |         4 |        2 |
++---------+-------------------------+--------+----------------+-----------+----------+
+8 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- SECTION - B
+mysql> 
+mysql> -- 1. Find the total stock quantity of all books.
+mysql> SELECT SUM(stock_quantity) AS total_stock
+    -> FROM Books;
++-------------+
+| total_stock |
++-------------+
+|         540 |
++-------------+
+1 row in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- 2. Find the minimum price book.
+mysql> SELECT MIN(price) AS minimum_price
+    -> FROM Books;
++---------------+
+| minimum_price |
++---------------+
+|        200.00 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql> 
+mysql> -- 3. Count number of books in each genre.
+mysql> SELECT genre_id, COUNT(*) AS total_books
+    -> FROM Books
+    -> GROUP BY genre_id;
++----------+-------------+
+| genre_id | total_books |
++----------+-------------+
+|        1 |           6 |
+|        2 |           2 |
+|        4 |           2 |
++----------+-------------+
+3 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- 4. Display authors having more than one book.
+mysql> SELECT author_id, COUNT(*) AS total_books
+    -> FROM Books
+    -> GROUP BY author_id
+    -> HAVING COUNT(*) > 1;
++-----------+-------------+
+| author_id | total_books |
++-----------+-------------+
+|         1 |           4 |
+|         2 |           2 |
+|         3 |           2 |
+|         4 |           2 |
++-----------+-------------+
+4 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> -- 5. Display customers in ascending order of join date.
+mysql> SELECT name, join_date
+    -> FROM Customers
+    -> ORDER BY join_date ASC;
++--------------+------------+
+| name         | join_date  |
++--------------+------------+
+| Aarav Sharma | 2023-01-10 |
+| Diya Patel   | 2023-02-15 |
+| Vihaan Reddy | 2023-03-20 |
+| Ananya Gupta | 2023-04-05 |
++--------------+------------+
+4 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- SECTION - C
+mysql> 
+mysql> -- 1. Display customer names with their ordered book titles.
+mysql> SELECT c.name, b.title
+    -> FROM Customers c
+    -> JOIN Orders o
+    -> ON c.customer_id = o.customer_id
+    -> JOIN Order_Details od
+    -> ON o.order_id = od.order_id
+    -> JOIN Books b
+    -> ON od.book_id = b.book_id;
++--------------+-------------------------+
+| name         | title                   |
++--------------+-------------------------+
+| Aarav Sharma | Five Point Someone      |
+| Aarav Sharma | Malgudi Days            |
+| Aarav Sharma | Five Point Someone      |
+| Aarav Sharma | Malgudi Days            |
+| Aarav Sharma | 2 States                |
+| Aarav Sharma | 2 States                |
+| Diya Patel   | The Immortals of Meluha |
+| Diya Patel   | The Immortals of Meluha |
+| Vihaan Reddy | The God of Small Things |
+| Vihaan Reddy | The God of Small Things |
++--------------+-------------------------+
+10 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- 2. Display book titles with genre names.
+mysql> SELECT b.title, g.genre_name
+    -> FROM Books b
+    -> JOIN Genres g
+    -> ON b.genre_id = g.genre_id;
++-------------------------+------------+
+| title                   | genre_name |
++-------------------------+------------+
+| Five Point Someone      | Fiction    |
+| 2 States                | Romance    |
+| The God of Small Things | Fiction    |
+| Malgudi Days            | Fiction    |
+| The Immortals of Meluha | Mythology  |
+| Five Point Someone      | Fiction    |
+| 2 States                | Romance    |
+| The God of Small Things | Fiction    |
+| Malgudi Days            | Fiction    |
+| The Immortals of Meluha | Mythology  |
++-------------------------+------------+
+10 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- 3. Display orders with customer city.
+mysql> SELECT o.order_id, c.city
+    -> FROM Orders o
+    -> JOIN Customers c
+    -> ON o.customer_id = c.customer_id;
++----------+-----------+
+| order_id | city      |
++----------+-----------+
+|        1 | Mumbai    |
+|        3 | Mumbai    |
+|        5 | Mumbai    |
+|        7 | Mumbai    |
+|        2 | Ahmedabad |
+|        6 | Ahmedabad |
+|        4 | Hyderabad |
+|        8 | Hyderabad |
++----------+-----------+
+8 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- 4. Find books whose price is greater than average price.
+mysql> SELECT title, price
+    -> FROM Books
+    -> WHERE price > (
+    ->     SELECT AVG(price)
+    ->     FROM Books
+    -> );
++-------------------------+--------+
+| title                   | price  |
++-------------------------+--------+
+| The God of Small Things | 450.00 |
+| The Immortals of Meluha | 399.00 |
+| The God of Small Things | 450.00 |
+| The Immortals of Meluha | 399.00 |
++-------------------------+--------+
+4 rows in set (0.00 sec)
+
+mysql> 
+mysql> 
+mysql> 
+mysql> -- 5. Display customers who ordered the book '2 States'.
+mysql> SELECT name
+    -> FROM Customers
+    -> WHERE customer_id IN (
+    ->     SELECT customer_id
+    ->     FROM Orders
+    ->     WHERE order_id IN (
+    ->         SELECT order_id
+    ->         FROM Order_Details
+    ->         WHERE book_id = (
+    ->             SELECT book_id
+    ->             FROM Books
+    ->             WHERE title = '2 States'
+    ->         )
+    ->     )
+    -> );
+ERROR 1242 (21000): Subquery returns more than 1 row
